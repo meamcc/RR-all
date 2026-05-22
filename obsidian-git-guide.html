@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Obsidian × Git — The Complete Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=JetBrains+Mono:wght@300;400;500&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0f14;
+    --surface: #13161e;
+    --surface2: #1a1e2a;
+    --border: #252a38;
+    --accent: #7c6af7;
+    --accent2: #4fd1c5;
+    --accent3: #f6ad55;
+    --text: #e2e8f0;
+    --muted: #6b7694;
+    --code-bg: #0a0c10;
+    --green: #68d391;
+    --red: #fc8181;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Outfit', sans-serif;
+    font-weight: 300;
+    line-height: 1.7;
+    min-height: 100vh;
+  }
+
+  /* Background grid */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(124,106,247,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(124,106,247,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 0 2rem 6rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Hero */
+  .hero {
+    padding: 5rem 0 3rem;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 4rem;
+  }
+
+  .hero-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 1.2rem;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  .hero-tag::before {
+    content: '';
+    width: 24px;
+    height: 1px;
+    background: var(--accent);
+  }
+
+  h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(2.8rem, 6vw, 4.5rem);
+    line-height: 1.1;
+    color: #fff;
+    margin-bottom: 1.2rem;
+  }
+
+  h1 em {
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  .hero-sub {
+    color: var(--muted);
+    font-size: 1.05rem;
+    max-width: 520px;
+  }
+
+  /* Section */
+  .section {
+    margin-bottom: 3.5rem;
+    animation: fadeUp 0.5s ease both;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .section-number {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--accent);
+    letter-spacing: 0.15em;
+    margin-bottom: 0.5rem;
+    display: block;
+  }
+
+  h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.9rem;
+    color: #fff;
+    margin-bottom: 1.2rem;
+    line-height: 1.2;
+  }
+
+  h3 {
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent2);
+    margin: 1.8rem 0 0.8rem;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  p {
+    color: #a0aec8;
+    margin-bottom: 1rem;
+    font-size: 0.97rem;
+  }
+
+  /* Step cards */
+  .steps {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin-top: 1.2rem;
+  }
+
+  .step {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.4rem 1.6rem;
+    display: grid;
+    grid-template-columns: 2.2rem 1fr;
+    gap: 1rem;
+    align-items: start;
+    transition: border-color 0.2s;
+  }
+
+  .step:hover {
+    border-color: var(--accent);
+  }
+
+  .step-num {
+    width: 2.2rem;
+    height: 2.2rem;
+    background: linear-gradient(135deg, var(--accent), #5b52d4);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: #fff;
+    flex-shrink: 0;
+  }
+
+  .step-content strong {
+    display: block;
+    color: var(--text);
+    font-weight: 500;
+    margin-bottom: 0.3rem;
+    font-size: 0.97rem;
+  }
+
+  .step-content span {
+    color: var(--muted);
+    font-size: 0.88rem;
+    line-height: 1.5;
+  }
+
+  /* Code blocks */
+  .code-block {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: 8px;
+    padding: 1.1rem 1.4rem;
+    margin: 1rem 0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.82rem;
+    overflow-x: auto;
+  }
+
+  .code-block .comment { color: var(--muted); }
+  .code-block .cmd { color: var(--accent2); }
+  .code-block .flag { color: var(--accent3); }
+  .code-block .string { color: var(--green); }
+  .code-block .line {
+    display: block;
+    padding: 0.1rem 0;
+  }
+
+  /* Tip / warning boxes */
+  .tip, .warning, .info {
+    border-radius: 8px;
+    padding: 1rem 1.2rem;
+    margin: 1.2rem 0;
+    font-size: 0.88rem;
+    display: flex;
+    gap: 0.8rem;
+    align-items: flex-start;
+  }
+
+  .tip { background: rgba(104,211,145,0.07); border: 1px solid rgba(104,211,145,0.2); color: #9ae6b4; }
+  .warning { background: rgba(246,173,85,0.07); border: 1px solid rgba(246,173,85,0.2); color: #fbd38d; }
+  .info { background: rgba(124,106,247,0.07); border: 1px solid rgba(124,106,247,0.2); color: #b794f4; }
+
+  .tip-icon { font-size: 1rem; flex-shrink: 0; margin-top: 0.1rem; }
+
+  /* Conflict block */
+  .conflict-block {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    margin: 1rem 0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8rem;
+  }
+
+  .conflict-block .cf-head { background: rgba(252,129,129,0.15); color: var(--red); padding: 0.5rem 1rem; border-bottom: 1px solid var(--border); }
+  .conflict-block .cf-local { background: rgba(104,211,145,0.06); color: #9ae6b4; padding: 0.6rem 1rem; }
+  .conflict-block .cf-divider { background: var(--surface2); color: var(--muted); padding: 0.4rem 1rem; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  .conflict-block .cf-remote { background: rgba(79,209,197,0.06); color: #81e6d9; padding: 0.6rem 1rem; }
+  .conflict-block .cf-foot { background: rgba(79,209,197,0.15); color: var(--accent2); padding: 0.5rem 1rem; border-top: 1px solid var(--border); }
+
+  /* Settings table */
+  .settings-grid {
+    display: grid;
+    gap: 0.7rem;
+    margin-top: 1rem;
+  }
+
+  .setting-row {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.9rem 1.2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .setting-label {
+    font-size: 0.88rem;
+    color: var(--text);
+  }
+
+  .setting-value {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem;
+    background: rgba(124,106,247,0.15);
+    color: var(--accent);
+    padding: 0.25rem 0.7rem;
+    border-radius: 4px;
+    white-space: nowrap;
+  }
+
+  .setting-value.on { background: rgba(104,211,145,0.12); color: var(--green); }
+  .setting-value.off { background: rgba(107,118,148,0.12); color: var(--muted); }
+
+  /* Divider */
+  .divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 3rem 0;
+  }
+
+  /* Workflow diagram */
+  .workflow {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    margin: 1.5rem 0;
+    overflow-x: auto;
+    padding-bottom: 0.5rem;
+  }
+
+  .wf-node {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.7rem 1rem;
+    font-size: 0.78rem;
+    text-align: center;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .wf-node .wf-icon { font-size: 1.2rem; display: block; margin-bottom: 0.2rem; }
+  .wf-node .wf-label { color: var(--muted); font-size: 0.7rem; }
+
+  .wf-arrow {
+    color: var(--accent);
+    font-size: 1.2rem;
+    padding: 0 0.5rem;
+    flex-shrink: 0;
+  }
+
+  kbd {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-bottom-width: 2px;
+    border-radius: 4px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    padding: 0.15rem 0.5rem;
+    color: var(--text);
+  }
+
+  ul {
+    padding-left: 1.2rem;
+    color: #a0aec8;
+    font-size: 0.95rem;
+  }
+
+  ul li { margin-bottom: 0.4rem; }
+
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  .badge {
+    display: inline-block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.68rem;
+    padding: 0.2rem 0.6rem;
+    border-radius: 4px;
+    margin-left: 0.4rem;
+    vertical-align: middle;
+  }
+
+  .badge-new { background: rgba(104,211,145,0.15); color: var(--green); border: 1px solid rgba(104,211,145,0.3); }
+  .badge-req { background: rgba(246,173,85,0.15); color: var(--accent3); border: 1px solid rgba(246,173,85,0.3); }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- Hero -->
+  <div class="hero">
+    <div class="hero-tag">Complete Setup Guide</div>
+    <h1>Obsidian <em>&</em> Git</h1>
+    <p class="hero-sub">Sync your vault across devices using GitHub — version control for your notes, free forever.</p>
+  </div>
+
+  <!-- Section 1: Prerequisites -->
+  <div class="section">
+    <span class="section-number">// 01</span>
+    <h2>Before You Start</h2>
+    <p>Make sure you have these ready before setting anything up.</p>
+
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">A</div>
+        <div class="step-content">
+          <strong>Git installed on your computer</strong>
+          <span>Download from <a href="https://git-scm.com" target="_blank">git-scm.com</a> — it's free. Run <code style="font-family:monospace;color:var(--accent2)">git --version</code> in terminal to verify.</span>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">B</div>
+        <div class="step-content">
+          <strong>GitHub account</strong>
+          <span>Sign up at <a href="https://github.com" target="_blank">github.com</a> if you don't have one yet.</span>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">C</div>
+        <div class="step-content">
+          <strong>Obsidian installed with a vault</strong>
+          <span>You need an existing vault folder on your computer.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- Section 2: GitHub Repo -->
+  <div class="section">
+    <span class="section-number">// 02</span>
+    <h2>Create a GitHub Repository</h2>
+    <p>This is the remote "backup" where your notes will be stored online.</p>
+
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-content">
+          <strong>Go to github.com → New repository</strong>
+          <span>Click the <strong>+</strong> icon in the top right → <em>New repository</em></span>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-content">
+          <strong>Name it and set to Private</strong>
+          <span>Name it something like <code style="font-family:monospace;color:var(--accent2)">my-obsidian-vault</code>. Set to <strong>Private</strong> to keep your notes personal.</span>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-content">
+          <strong>Do NOT initialize with README</strong>
+          <span>Leave all checkboxes empty — your vault will become the repo content.</span>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <div class="step-content">
+          <strong>Click "Create repository" and copy the URL</strong>
+          <span>It will look like: <code style="font-family:monospace;color:var(--green)">https://github.com/yourusername/my-obsidian-vault.git</code></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- Section 3: Initialize Git -->
+  <div class="section">
+    <span class="section-number">// 03</span>
+    <h2>Connect Your Vault to GitHub</h2>
+    <p>Open a terminal, navigate to your vault folder, and run these commands:</p>
+
+    <div class="code-block">
+      <span class="line"><span class="comment"># Navigate to your vault folder</span></span>
+      <span class="line"><span class="cmd">cd</span> <span class="string">/path/to/your/obsidian-vault</span></span>
+      <span class="line"> </span>
+      <span class="line"><span class="comment"># Initialize git in the vault</span></span>
+      <span class="line"><span class="cmd">git init</span></span>
+      <span class="line"> </span>
+      <span class="line"><span class="comment"># Add all your notes</span></span>
+      <span class="line"><span class="cmd">git add</span> <span class="flag">.</span></span>
+      <span class="line"> </span>
+      <span class="line"><span class="comment"># Make your first commit</span></span>
+      <span class="line"><span class="cmd">git commit</span> <span class="flag">-m</span> <span class="string">"Initial vault commit"</span></span>
+      <span class="line"> </span>
+      <span class="line"><span class="comment"># Link to GitHub (paste YOUR repo URL)</span></span>
+      <span class="line"><span class="cmd">git remote add origin</span> <span class="string">https://github.com/yourusername/my-obsidian-vault.git</span></span>
+      <span class="line"> </span>
+      <span class="line"><span class="comment"># Push to GitHub</span></span>
+      <span class="line"><span class="cmd">git push</span> <span class="flag">-u origin main</span></span>
+    </div>
+
+    <div class="tip">
+      <span class="tip-icon">✓</span>
+      <span>After this, your vault is on GitHub. You can verify by visiting your repository page — all your notes should be there.</span>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- Section 4: Obsidian Git Plugin -->
+  <div class="section">
+    <span class="section-number">// 04</span>
+    <h2>Install the Obsidian Git Plugin</h2>
+    <p>This plugin lets you commit, push, and pull directly inside Obsidian — no terminal needed after setup.</p>
+
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-content">
+          <strong>Open Settings → Community plugins</strong>
+          <span>Click the gear icon ⚙️ → go to <em>Community plugins</em> → turn off <em>Restricted mode</em></span>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-content">
+          <strong>Browse and search "Obsidian Git"</strong>
+          <span>Click <em>Browse</em> → search for <strong>Obsidian Git</strong> → click Install</span>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-content">
+          <strong>Enable the plugin</strong>
+          <span>After installing, click <em>Enable</em>. It will appear under Community plugins list.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- Section 5: Recommended Settings -->
+  <div class="section">
+    <span class="section-number">// 05</span>
+    <h2>Recommended Plugin Settings</h2>
+    <p>Go to <strong>Settings → Obsidian Git</strong> and configure these for smooth syncing:</p>
+
+    <div class="settings-grid">
+      <div class="setting-row">
+        <span class="setting-label">Auto commit interval (minutes)</span>
+        <span class="setting-value">10</span>
+      </div>
+      <div class="setting-row">
+        <span class="setting-label">Auto push interval (minutes)</span>
+        <span class="setting-value">10</span>
+      </div>
+      <div class="setting-row">
+        <span class="setting-label">Auto pull interval (minutes)</span>
+        <span class="setting-value">5</span>
+      </div>
+      <div class="setting-row">
+        <span class="setting-label">Split timers for commit and sync</span>
+        <span class="setting-value on">ON</span>
+      </div>
+      <div class="setting-row">
+        <span class="setting-label">Auto commit after stopping file edits</span>
+        <span class="setting-value on">ON</span>
+      </div>
+      <div class="setting-row">
+        <span class="setting-label">Auto commit after latest commit</span>
+        <span class="setting-value off">OFF</span>
+      </div>
+    </div>
+
+    <div class="info">
+      <span class="tip-icon">ℹ</span>
+      <span>Setting Auto pull lower than Auto push ensures you always have the latest changes before pushing new ones — this reduces conflicts.</span>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- Section 6: Daily Workflow -->
+  <div class="section">
+    <span class="section-number">// 06</span>
+    <h2>Daily Workflow</h2>
+    <p>Once set up, this is your routine for keeping notes in sync:</p>
+
+    <div class="workflow">
+      <div class="wf-node"><span class="wf-icon">📥</span>Pull<span class="wf-label">Start of session</span></div>
+      <div class="wf-arrow">→</div>
+      <div class="wf-node"><span class="wf-icon">✏️</span>Edit<span class="wf-label">Write your notes</span></div>
+      <div class="wf-arrow">→</div>
+      <div class="wf-node"><span class="wf-icon">💾</span>Commit<span class="wf-label">Save snapshot</span></div>
+      <div class="wf-arrow">→</div>
+      <div class="wf-node"><span class="wf-icon">📤</span>Push<span class="wf-label">Upload to GitHub</span></div>
+    </div>
+
+    <h3>Using the Command Palette</h3>
+    <p>Press <kbd>Ctrl</kbd> + <kbd>P</kbd> and type <strong>Git</strong> to access these commands:</p>
+
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">↓</div>
+        <div class="step-content">
+          <strong>Git: Pull</strong>
+          <span>Always do this first when starting a session — fetches latest changes from GitHub</span>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">✓</div>
+        <div class="step-content">
+          <strong>Git: Commit all changes</strong>
+          <span>Saves a snapshot of all your current note changes with a timestamp</span>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">↑</div>
+        <div class="step-content">
+          <strong>Git: Push</strong>
+          <span>Uploads your committed changes to GitHub so other devices can see them</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- Section 7: Conflicts -->
+  <div class="section">
+    <span class="section-number">// 07</span>
+    <h2>Fixing Merge Conflicts</h2>
+    <p>A conflict happens when the same note was edited on two devices. Obsidian Git will create a conflict file showing both versions.</p>
+
+    <div class="conflict-block">
+      <div class="cf-head">&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD</div>
+      <div class="cf-local">&nbsp;&nbsp;&nbsp;&nbsp;Your local changes go here</div>
+      <div class="cf-divider">=======</div>
+      <div class="cf-remote">&nbsp;&nbsp;&nbsp;&nbsp;Changes from remote (GitHub) go here</div>
+      <div class="cf-foot">&gt;&gt;&gt;&gt;&gt;&gt;&gt; origin/main</div>
+    </div>
+
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-content">
+          <strong>Open the conflicted file in Source mode</strong>
+          <span>Switch to Source mode via the view toggle in the top right of the editor</span>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-content">
+          <strong>Choose which version to keep</strong>
+          <span>Delete the version you don't want, plus all the marker lines (<code style="font-family:monospace;color:var(--red)">&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code>, <code style="font-family:monospace;color:var(--muted)">=======</code>, <code style="font-family:monospace;color:var(--accent2)">&gt;&gt;&gt;&gt;&gt;&gt;&gt;</code>)</span>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-content">
+          <strong>Commit and push</strong>
+          <span>Run <strong>Git: Commit all changes</strong> then <strong>Git: Push</strong> from the command palette</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="warning">
+      <span class="tip-icon">⚠</span>
+      <span>Always <strong>Pull before editing</strong> when switching devices. This is the #1 way to prevent conflicts.</span>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- Section 8: Second Device -->
+  <div class="section">
+    <span class="section-number">// 08</span>
+    <h2>Setting Up a Second Device</h2>
+    <p>To sync your vault to another computer:</p>
+
+    <div class="code-block">
+      <span class="line"><span class="comment"># Clone your GitHub vault to the new device</span></span>
+      <span class="line"><span class="cmd">git clone</span> <span class="string">https://github.com/yourusername/my-obsidian-vault.git</span></span>
+      <span class="line"> </span>
+      <span class="line"><span class="comment"># Open the cloned folder as your vault in Obsidian</span></span>
+      <span class="line"><span class="comment"># File → Open vault → select the cloned folder</span></span>
+    </div>
+
+    <p>Then install and configure the Obsidian Git plugin on that device too (repeat steps 04 & 05).</p>
+  </div>
+
+  <hr class="divider">
+
+  <!-- Quick Reference -->
+  <div class="section">
+    <span class="section-number">// 09</span>
+    <h2>Quick Reference</h2>
+
+    <div class="settings-grid">
+      <div class="setting-row">
+        <span class="setting-label">Open Command Palette</span>
+        <span class="setting-value"><kbd>Ctrl</kbd> + <kbd>P</kbd></span>
+      </div>
+      <div class="setting-row">
+        <span class="setting-label">Pull latest changes</span>
+        <span class="setting-value">Git: Pull</span>
+      </div>
+      <div class="setting-row">
+        <span class="setting-label">Save a snapshot</span>
+        <span class="setting-value">Git: Commit all changes</span>
+      </div>
+      <div class="setting-row">
+        <span class="setting-label">Upload to GitHub</span>
+        <span class="setting-value">Git: Push</span>
+      </div>
+      <div class="setting-row">
+        <span class="setting-label">View file history</span>
+        <span class="setting-value">Git: Open file history</span>
+      </div>
+      <div class="setting-row">
+        <span class="setting-label">View changed files</span>
+        <span class="setting-value">Git: Open source control</span>
+      </div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>
